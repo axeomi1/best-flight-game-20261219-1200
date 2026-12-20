@@ -218,7 +218,7 @@ function drawWorld() {
   drawRunway(ctx, cam, course.strip, stripGround, route.biome === 'night' || route.biome === 'dusk');
   drawRings(ctx, cam, course.rings, run ? run.nextRing : 0, performance.now() / 1000);
   drawShadow(ctx, cam, plane, Math.max(heightAt(plane.x, plane.z), route.sea));
-  drawClouds(ctx, cam, plane, weather, performance.now() / 1000);
+  drawClouds(ctx, cam, plane, weather, performance.now() / 1000, biome.stars);
   stepParticles(ctx, cam, 1 / 60);
   drawPlane(ctx, cam, plane, false);
   drawRain(ctx, cam, weather, performance.now() / 1000);
@@ -297,6 +297,19 @@ function stageShot(kind) {
     cam.z = plane.z - Math.cos(plane.heading) * 34;
     cam.y = plane.y + 10; cam.heading = plane.heading; cam.roll = 0.09; cam.pitch = 0.05;
     screen = 'shot-fly';
+  } else if (kind === 'night') {
+    setupWorld(ROUTES[7]); // Night Ferry: stars, moon, village lamps, lit rings
+    course.rings[0].taken = true; course.rings[1].taken = true;
+    const ring = course.rings[2];
+    plane.x = ring.x - 46; plane.z = ring.z - 330;
+    plane.y = ring.y - 4; plane.heading = Math.atan2(ring.x - plane.x, ring.z - plane.z);
+    plane.speed = 55; plane.throttle = 0.74; plane.roll = -0.2; plane.pitch = 0.03;
+    run = { routeName: route.name, time: 132, rings: 2, nextRing: 2, fuel: 71, hull: 100, comfort: null, agl: 210 };
+    cam.x = plane.x - Math.sin(plane.heading) * 34;
+    cam.z = plane.z - Math.cos(plane.heading) * 34;
+    cam.y = plane.y + 10; cam.heading = plane.heading; cam.roll = -0.1; cam.pitch = 0.05;
+    toast(radioLine('half', 1), 30);
+    screen = 'shot-fly';
   } else if (kind === 'map') {
     save.unlocked = 8; save.credits = 1240;
     save.stars = { r01: 3, r02: 3, r03: 2, r04: 2, r05: 1, r06: 2 };
@@ -314,6 +327,19 @@ function stageShot(kind) {
     lastBadges = ['gentle'];
     cam.x = plane.x; cam.y = plane.y + 10; cam.z = plane.z - 34; cam.heading = 0;
     screen = 'results';
+  } else if (kind === 'storm') {
+    setupWorld(ROUTES[8]); // Storm Ledger: rain, lightning, ring in the murk
+    course.rings[0].taken = true;
+    const ring = course.rings[1];
+    plane.x = ring.x + 38; plane.z = ring.z - 310;
+    plane.y = ring.y + 6; plane.heading = Math.atan2(ring.x - plane.x, ring.z - plane.z);
+    plane.speed = 59; plane.throttle = 0.86; plane.roll = 0.27; plane.pitch = 0.02;
+    run = { routeName: route.name, time: 96, rings: 1, nextRing: 1, fuel: 83, hull: 92, comfort: null, agl: 240 };
+    cam.x = plane.x - Math.sin(plane.heading) * 34;
+    cam.z = plane.z - Math.cos(plane.heading) * 34;
+    cam.y = plane.y + 10; cam.heading = plane.heading; cam.roll = 0.13; cam.pitch = 0.05;
+    toast(radioLine('ring', 0), 30);
+    screen = 'shot-fly';
   }
 }
 
